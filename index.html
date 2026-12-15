@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARMOND FC 26 PACK OPENER</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:radial-gradient(circle,#401078,#100820 65%,#03030a);
+color:white;font-family:Tahoma,Arial;text-align:center;min-height:100vh;
+overflow-x:hidden
+}
+h1{color:#d9a8ff;text-shadow:0 0 20px #a000ff;margin:25px 5px 5px}
+.sub{color:#bca2db;font-size:12px;letter-spacing:3px}
+.arena{padding:25px 12px;min-height:80vh}
+.pack{
+width:190px;height:240px;margin:40px auto;
+border:3px solid #d5a5ff;border-radius:20px;
+background:linear-gradient(140deg,#180b50,#9b25ff,#15104c);
+box-shadow:0 0 45px #a000ff;
+display:flex;align-items:center;justify-content:center;
+font-size:30px;font-weight:bold;
+animation:float 2s infinite ease-in-out
+}
+@keyframes float{50%{transform:translateY(-12px) rotate(2deg)}}
+button{
+background:linear-gradient(90deg,#7b22db,#d32bff);
+color:white;border:1px solid #e5baff;border-radius:30px;
+padding:16px 35px;font-size:19px;font-weight:bold;
+box-shadow:0 0 25px #a000ff;cursor:pointer
+}
+button:disabled{opacity:.5}
+#reveal{display:none;margin:20px auto}
+#stage{
+font-size:30px;font-weight:bold;color:#fff;
+text-shadow:0 0 20px #c34aff;
+min-height:65px;margin:20px 0;
+animation:appear .8s ease
+}
+@keyframes appear{
+from{opacity:0;transform:scale(.5)}
+to{opacity:1;transform:scale(1)}
+}
+#card{
+width:min(90%,350px);border-radius:15px;
+box-shadow:0 0 45px #b000ff;
+display:none;margin:15px auto;
+animation:walkout 1.5s ease
+}
+@keyframes walkout{
+0%{opacity:0;transform:translateY(100px) scale(.5)}
+100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.flash{
+position:fixed;inset:0;background:white;
+pointer-events:none;opacity:0
+}
+.boom{animation:boom .8s}
+@keyframes boom{0%{opacity:0}30%{opacity:.9}100%{opacity:0}}
+#again{display:none;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>ARMOND WALKOUT</h1>
+<div class="sub">FC 26 • ULTIMATE PACK EXPERIENCE</div>
+</header>
+
+<main class="arena">
+<div class="pack" id="pack">
+<span>ARMOND<br>PACK<br>74</span>
+</div>
+
+<button id="open" onclick="startPack()">OPEN PACK</button>
+
+<section id="reveal">
+<div id="stage"></div>
+<img id="card" src="armond-card.png" alt="Armond Mosavian 94 GK">
+</section>
+
+<button id="again" onclick="resetPack()">OPEN ANOTHER PACK</button>
+</main>
+
+<div class="flash" id="flash"></div>
+
+<script>
+const stages=[
+{title:"🧤",text:"GOALKEEPER"},
+{title:"🇮🇷",text:"IRAN"},
+{title:"🏆",text:"PREMIER LEAGUE"},
+{title:"🔴",text:"ARSENAL"},
+{title:"👑",text:"ARMOND MOSAVIAN"}
+];
+
+let running=false;
+
+function sound(freq=440,duration=.3){
+try{
+const ctx=new(window.AudioContext||window.webkitAudioContext)();
+const osc=ctx.createOscillator();
+const gain=ctx.createGain();
+osc.connect(gain);gain.connect(ctx.destination);
+osc.frequency.value=freq;
+osc.type="sawtooth";
+gain.gain.setValueAtTime(.12,ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
+osc.start();osc.stop(ctx.currentTime+duration);
+}catch(e){}
+}
+
+function wait(ms){
+return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function startPack(){
+if(running)return;
+running=true;
+
+document.getElementById("open").disabled=true;
+document.getElementById("pack").style.display="none";
+document.getElementById("reveal").style.display="block";
+
+for(let i=0;i<stages.length;i++){
+const stage=document.getElementById("stage");
+stage.style.animation="none";
+void stage.offsetWidth;
+stage.style.animation="appear .8s ease";
+
+stage.innerHTML=stages[i].title+"<br>"+stages[i].text;
+sound(350+i*140,.35);
+
+await wait(1800);
+}
+
+const flash=document.getElementById("flash");
+flash.classList.add("boom");
+sound(880,.8);
+
+await wait(500);
+
+document.getElementById("stage").innerHTML=
+"🔥 94 RATED 🔥<br>THE WALKOUT!";
+
+document.getElementById("card").style.display="block";
+document.getElementById("again").style.display="inline-block";
+
+await wait(800);
+flash.classList.remove("boom");
+}
+
+function resetPack(){
+running=false;
+document.getElementById("reveal").style.display="none";
+document.getElementById("card").style.display="none";
+document.getElementById("stage").innerHTML="";
+document.getElementById("pack").style.display="flex";
+document.getElementById("open").disabled=false;
+document.getElementById("again").style.display="none";
+}
+</script>
+</body>
+</html>
